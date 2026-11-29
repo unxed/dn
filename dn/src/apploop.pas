@@ -72,7 +72,7 @@ implementation
 uses
   
   osdep, dirwatch, fileutil, mainapp, CmdLine, gadgets,
-  Drives, basics, envutil, Commands,
+  Drives, basics, envutil, Commands, FilesCol,
   boot, UserMenu, Messages, Startup,
   panelroot, Macro, farux, panelwinx, CopyJobs
   ;
@@ -100,12 +100,29 @@ const
   kbCtrlH8 = $040008;
 
 { Far UX mode: Ctrl+F3..F10 sort the focused panel by name, extension, modification time, size, no sort, creation time, access time and
-  description; Ctrl+F6..F10 again reverses the mode, another mode starts in ascending order. Ctrl+F12 becomes the command of the sort
+  description; Ctrl+F inserts the active file's full name, Ctrl+; inserts the passive file's full name. Ctrl+F6..F10 again reverses the mode, another mode starts in ascending order. Ctrl+F12 becomes the command of the sort
   menu (cmSortBy) and goes on to the panel, as in Far (in DN it is the calendar). Ctrl+H shows or hides the hidden files as Alt+' does
   (in DN it is "Directory Branch"; the panel never sees the key as kbCtrlH, see kbCtrlH8). Alt with a Latin letter goes to the panel
   first: there it is fast find (filepanel.pas), as in Far, and the status line no longer takes Alt+B, C, L, R and S for the commands
   of DN. Alt+X stays the exit of DN: F10 opens the menu here, not the exit of Far (unxed/dn#38). TProgram.GetEvent calls it before
   the status line, which holds these keys as commands of its own (Ctrl+F3 is "create panel"); the keys of a macro come later. }
+function FarUxInsertFullName(Panel: TFilePanelRoot): Boolean;
+  var
+    PF: PFileRec;
+    S: String;
+  begin
+  FarUxInsertFullName := False;
+  if (Panel = nil) or (Panel.Files = nil) or (Panel.ScrollBar = nil) or
+     (Panel.Files.Count = 0) then
+    Exit;
+  PF := Panel.Files.At(Panel.ScrollBar.Value);
+  if PF = nil then
+    Exit;
+  S := SquashesName(MakeNormName(PF^.Owner^, PF^.FlName[True]));
+  Message(CommandLine, evCommand, cmInsertName, @S);
+  FarUxInsertFullName := True;
+  end;
+
 function FarUxSortKey(var Event: TEvent): Boolean;
   var
     W: Word;
@@ -119,6 +136,23 @@ function FarUxSortKey(var Event: TEvent): Boolean;
       and (ActivePanel <> nil) and ActivePanel.GetState(sfFocused))
   then
     Exit;
+  if (Event.What = evKeyDown) and
+     (((DNKeyCode(Event) = kbCtrlF) or
+       (((Event.KeyDown.ControlKeyState and 4) <> 0) and
+        ((Event.KeyDown.ControlKeyState and 24) = 0) and
+        (Event.KeyDown.VirtualKey = $46))) or
+      (((Event.KeyDown.ControlKeyState and 4) <> 0) and
+       ((Event.KeyDown.ControlKeyState and 24) = 0) and
+       (Event.KeyDown.VirtualKey = $BA))) then
+    begin
+    if (DNKeyCode(Event) = kbCtrlF) or (Event.KeyDown.VirtualKey = $46) then
+      FarUxInsertFullName(ActivePanel)
+    else
+      FarUxInsertFullName(PassivePanel);
+    ClearEvent(Event);
+    FarUxSortKey := True;
+    Exit;
+    end;
   if (CommandLine <> nil) and (CmdLine.Str <> '') and
      (((Event.KeyDown.ControlKeyState and 4) <> 0) and
       ((Event.KeyDown.ControlKeyState and 8) = 0)) and

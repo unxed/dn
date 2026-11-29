@@ -9,7 +9,8 @@ Shift+Gray+/- select/deselect all, Ctrl+Gray+/- select/deselect the files
 with the extension of the current one, Ctrl+Gray* inverts; with the mode
 off Alt+A starts no search and the gray keys select nothing; the check box "Far UX
 mode" of the File Manager setup switches the mode on at once and in dn.ini. Ctrl+F3/F4/F5
-sort the focused panel by name, extension and modification time, Ctrl+F12 opens the sort menu
+sort the focused panel by name, extension and modification time, Ctrl+F and Ctrl+; insert the full names
+from the active and passive panels, and Ctrl+F12 opens the sort menu
 (with the mode off it stays the calendar). The exact keys go over the
 win32 input mode (TV_WIN32_INPUT=1), the Alt trigger additionally
 over a plain ESC prefix. Ctrl+H toggles hidden files in the focused panel
@@ -145,6 +146,14 @@ try:
     t.send(w32(0x0D, 13, 20), 1.0)              # Ctrl+Shift+Enter
     check(cmdline_row(t).rstrip().endswith('alpha2.txt'),
           'FarUx on: Ctrl+Shift+Enter inserts the passive-panel filename', t)
+    t.send(w32(0x1B), 0.5)                       # clear the command line
+    t.send(w32(0x46, 6, 4), 0.8)                 # Ctrl+F
+    check(cmdline_row(t).rstrip().endswith('work/alpha1.txt'),
+          'FarUx on: Ctrl+F inserts the active file full name', t)
+    t.send(w32(0x1B), 0.5)                       # clear the command line
+    t.send(w32(0xBA, 27, 4), 0.8)                # Ctrl+;
+    check(cmdline_row(t).rstrip().endswith('work/alpha2.txt'),
+          'FarUx on: Ctrl+; inserts the passive file full name', t)
     t.send(w32(0x1B), 0.5)                       # clear the command line
     t.send(w32(0x42, ord('b'), 2), 1.0)           # Alt+B: the sort menu of DN's status line
     check('Search:' in t.text() and cursor_file(t) is not None and 'beta' in cursor_file(t),
