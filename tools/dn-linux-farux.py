@@ -151,7 +151,7 @@ try:
     check(cmdline_row(t).rstrip().endswith('work/alpha1.txt'),
           'FarUx on: Ctrl+F inserts the active file full name', t)
     t.send(w32(0x1B), 0.5)                       # clear the command line
-    t.send(w32(0xBA, 0, 4, 0x27), 0.8)          # Ctrl+; (VK_OEM_1 with its scan code; no Escape byte)
+    t.send(w32(0xBA, 0x27, 0, 4), 0.8)          # Ctrl+; (VK_OEM_1 with its scan code; no Escape byte)
     check(cmdline_row(t).rstrip().endswith('work/alpha2.txt'),
           'FarUx on: Ctrl+; inserts the passive file full name', t)
     t.send(w32(0x1B), 0.5)                       # clear the command line
