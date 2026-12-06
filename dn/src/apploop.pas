@@ -119,6 +119,21 @@ function FarUxSortKey(var Event: TEvent): Boolean;
       and (ActivePanel <> nil) and ActivePanel.GetState(sfFocused))
   then
     Exit;
+  { The Win32 input protocol reports the shifted bracket VKs separately from
+    their character codes. Route them before the status line, which owns Ctrl+[. }
+  if FarUxEnabled and
+     ((Event.KeyDown.ControlKeyState and $14) = $14) and
+     ((Event.KeyDown.ControlKeyState and 2) = 0) and
+     ((Event.KeyDown.VirtualKey = $DB) or (Event.KeyDown.VirtualKey = $DD)) then
+    begin
+    if Event.KeyDown.VirtualKey = $DB then
+      SetDNKeyCode(Event, kbCtrlShiftSqBracketL)
+    else
+      SetDNKeyCode(Event, kbCtrlShiftSqBracketR);
+    MyApplication.Current.HandleEvent(Event);
+    FarUxSortKey := Event.What = evNothing;
+    Exit;
+    end;
   if (CommandLine <> nil) and (CmdLine.Str <> '') and
      (((Event.KeyDown.ControlKeyState and 4) <> 0) and
       ((Event.KeyDown.ControlKeyState and 8) = 0)) and

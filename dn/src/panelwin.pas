@@ -922,6 +922,10 @@ procedure TDoubleWindow.HandleCommand(var Event: TEvent);
           InsertPath(pLeft);
         kbAltCtrlSqBracketR, kbCtrlSqBracketR:
           InsertPath(pRight);
+        kbCtrlShiftSqBracketL:
+          InsertPath(Selected);
+        kbCtrlShiftSqBracketR:
+          InsertPath(not Selected);
       end {case};
     evBroadcast:
       case Event.Message.Command of
