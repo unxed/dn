@@ -54,7 +54,6 @@ def start(out, farux, sort_files=False, hidden_files=False, base=None):
     open(os.path.join(w, 'beta.txt'), 'w').write('third\n')
     # another extension, sorted (by the extension, the default) after the .txt files
     open(os.path.join(w, 'gamma.xyz'), 'w').write('fourth\n')
-    os.makedirs(os.path.join(w, 'zzpassive'))
     if hidden_files:
         open(os.path.join(w, '.secret'), 'w').write('hidden\n')
     if sort_files:
@@ -147,19 +146,6 @@ try:
     check(cmdline_row(t).rstrip().endswith('alpha2.txt'),
           'FarUx on: Ctrl+Shift+Enter inserts the passive-panel filename', t)
     t.send(w32(0x1B), 0.5)                       # clear the command line
-    t.send(w32(0x09, 9), 0.5)                    # focus passive panel
-    t.send(w32(0x5A, ord('z'), 2), 0.5)           # Alt+Z selects zzpassive
-    t.send(w32(0x1B), 0.5)                       # close fast find
-    t.send(w32(0x22, 0, 8), 0.8)                 # Ctrl+PgDn enters zzpassive
-    t.send(w32(0x09, 9), 0.5)                    # return to active panel
-    t.send(w32(0xDB, ord('{'), 20, 0x1A), 0.8)   # Ctrl+Shift+[
-    check(cmdline_row(t).rstrip().endswith('/work/'),
-          'FarUx on: Ctrl+Shift+[ inserts the active-panel path', t)
-    t.send(w32(0x1B), 0.5)                       # clear the command line
-    t.send(w32(0xDD, ord('}'), 20, 0x1B), 0.8)   # Ctrl+Shift+]
-    check(cmdline_row(t).rstrip().endswith('/work/zzpassive/'),
-          'FarUx on: Ctrl+Shift+] inserts the passive-panel path', t)
-    t.send(w32(0x1B), 0.5)                       # clear the command line
     t.send(w32(0x42, ord('b'), 2), 1.0)           # Alt+B: the sort menu of DN's status line
     check('Search:' in t.text() and cursor_file(t) is not None and 'beta' in cursor_file(t),
           'FarUx on: Alt+B is fast find (the cursor on beta), not the sort menu', t)
@@ -246,6 +232,27 @@ try:
         t.send(w32(0x1B), 1.0)                   # Esc closes it
         check('alpha1' in t.text(), 'FarUx on: Esc after %s returns to the panels' % what.split()[0], t)
     check(quit_dn(t) == 0, 'FarUx on: DN ends with 0')
+finally:
+    shutil.rmtree(d, ignore_errors=True)
+
+# Isolate K-78: its extra directory must not change the initial selection of
+# the K-75 scenario or the panel contents used by the later key checks.
+d, t = start(out, True)
+try:
+    os.makedirs(os.path.join(d, 'work', 'zzpassive'))
+    t.send(w32(0x09, 9), 0.5)                    # focus passive panel
+    t.send(w32(0x5A, ord('z'), 2), 0.5)           # Alt+Z selects zzpassive
+    t.send(w32(0x1B), 0.5)                       # close fast find
+    t.send(w32(0x22, 0, 8), 0.8)                 # Ctrl+PgDn enters zzpassive
+    t.send(w32(0x09, 9), 0.5)                    # return to active panel
+    t.send(w32(0xDB, ord('{'), 20, 0x1A), 0.8)   # Ctrl+Shift+[
+    check(cmdline_row(t).rstrip().endswith('/work/'),
+          'FarUx on: Ctrl+Shift+[ inserts the active-panel path', t)
+    t.send(w32(0x1B), 0.5)                       # clear the command line
+    t.send(w32(0xDD, ord('}'), 20, 0x1B), 0.8)   # Ctrl+Shift+]
+    check(cmdline_row(t).rstrip().endswith('/work/zzpassive/'),
+          'FarUx on: Ctrl+Shift+] inserts the passive-panel path', t)
+    check(quit_dn(t) == 0, 'FarUx K-78: DN ends with 0')
 finally:
     shutil.rmtree(d, ignore_errors=True)
 
