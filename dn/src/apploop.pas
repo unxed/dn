@@ -124,9 +124,16 @@ function FarUxSortKey(var Event: TEvent): Boolean;
   if FarUxEnabled and
      ((Event.KeyDown.ControlKeyState and $14) = $14) and
      ((Event.KeyDown.ControlKeyState and 2) = 0) and
-     ((Event.KeyDown.VirtualKey = $DB) or (Event.KeyDown.VirtualKey = $DD)) then
+     ((Event.KeyDown.VirtualKey = $DB) or
+      (Event.KeyDown.CharScan.ScanCode = $1A) or
+      (Event.KeyDown.CharScan.CharCode = Ord('{')) or
+      (Event.KeyDown.VirtualKey = $DD) or
+      (Event.KeyDown.CharScan.ScanCode = $1B) or
+      (Event.KeyDown.CharScan.CharCode = Ord('}'))) then
     begin
-    if Event.KeyDown.VirtualKey = $DB then
+    if (Event.KeyDown.VirtualKey = $DB) or
+       (Event.KeyDown.CharScan.ScanCode = $1A) or
+       (Event.KeyDown.CharScan.CharCode = Ord('{')) then
       SetDNKeyCode(Event, kbCtrlShiftSqBracketL)
     else
       SetDNKeyCode(Event, kbCtrlShiftSqBracketR);
