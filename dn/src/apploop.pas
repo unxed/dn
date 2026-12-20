@@ -116,7 +116,7 @@ function FarUxSortKey(var Event: TEvent): Boolean;
   if  not (FarUxEnabled and (MyApplication <> nil)
       and (Pointer(MyApplication.Current) = Pointer(MainApp.Desktop))
       and (MainApp.Desktop.Current is TXDoubleWindow)
-      and (ActivePanel <> nil) and ActivePanel.GetState(sfFocused))
+      and (ActivePanel <> nil))
   then
     Exit;
   { The Win32 input protocol reports the shifted bracket VKs separately from
