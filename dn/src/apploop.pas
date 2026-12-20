@@ -130,7 +130,7 @@ function FarUxSortKey(var Event: TEvent): Boolean;
       SetDNKeyCode(Event, kbCtrlShiftSqBracketL)
     else
       SetDNKeyCode(Event, kbCtrlShiftSqBracketR);
-    MyApplication.Current.HandleEvent(Event);
+    MainApp.Desktop.Current.HandleEvent(Event);
     FarUxSortKey := Event.What = evNothing;
     Exit;
     end;
