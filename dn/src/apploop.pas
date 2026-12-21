@@ -114,9 +114,16 @@ function FarUxSortKey(var Event: TEvent): Boolean;
   begin
   FarUxSortKey := False;
   if not (FarUxEnabled and (MyApplication <> nil)
-      and (Pointer(MyApplication.Current) = Pointer(MainApp.Desktop))
       and (MainApp.Desktop.Current is TXDoubleWindow))
   then
+    Exit;
+  { The command line may have focus while the desktop still owns the file-manager window. }
+  if (Pointer(MyApplication.Current) <> Pointer(MainApp.Desktop)) and
+     not (((Event.KeyDown.ControlKeyState and $14) = $14) and
+       ((Event.KeyDown.ControlKeyState and 2) = 0) and
+       ((Event.KeyDown.VirtualKey = $DB) or (Event.KeyDown.VirtualKey = $DD) or
+        (Event.KeyDown.CharScan.ScanCode = $1A) or (Event.KeyDown.CharScan.ScanCode = $1B) or
+        (Event.KeyDown.CharScan.CharCode = Ord('{')) or (Event.KeyDown.CharScan.CharCode = Ord('}')))) then
     Exit;
   { The Win32 input protocol reports the shifted bracket VKs separately from
     their character codes. Route them before the status line, which owns Ctrl+[. }
