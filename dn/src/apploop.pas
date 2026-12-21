@@ -113,10 +113,9 @@ function FarUxSortKey(var Event: TEvent): Boolean;
     Reverses: Boolean;
   begin
   FarUxSortKey := False;
-  if  not (FarUxEnabled and (MyApplication <> nil)
+  if not (FarUxEnabled and (MyApplication <> nil)
       and (Pointer(MyApplication.Current) = Pointer(MainApp.Desktop))
-      and (MainApp.Desktop.Current is TXDoubleWindow)
-      and (ActivePanel <> nil))
+      and (MainApp.Desktop.Current is TXDoubleWindow))
   then
     Exit;
   { The Win32 input protocol reports the shifted bracket VKs separately from
@@ -141,6 +140,8 @@ function FarUxSortKey(var Event: TEvent): Boolean;
     FarUxSortKey := Event.What = evNothing;
     Exit;
     end;
+  if ActivePanel = nil then
+    Exit;
   if (CommandLine <> nil) and (CmdLine.Str <> '') and
      (((Event.KeyDown.ControlKeyState and 4) <> 0) and
       ((Event.KeyDown.ControlKeyState and 8) = 0)) and
