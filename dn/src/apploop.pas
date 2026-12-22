@@ -71,7 +71,7 @@ implementation
 
 uses
   
-  osdep, dirwatch, fileutil, mainapp, CmdLine, gadgets,
+  osdep, dirwatch, fileutil, mainapp, CmdLine, gadgets, TvEvents,
   Drives, basics, envutil, Commands,
   boot, UserMenu, Messages, Startup,
   panelroot, Macro, farux, panelwinx, CopyJobs
@@ -111,6 +111,14 @@ function FarUxSortKey(var Event: TEvent): Boolean;
     W: Word;
     K: LongInt;
     Reverses: Boolean;
+  function HasCtrlShiftNoAlt(const E: TEvent): Boolean;
+    var
+      State: Word;
+    begin
+    State := EventWin32State(E);
+    HasCtrlShiftNoAlt := ((State and $10) <> 0) and ((State and $0C) <> 0) and
+      ((State and $03) = 0);
+    end;
   begin
   FarUxSortKey := False;
   if not (FarUxEnabled and (MyApplication <> nil)
@@ -119,8 +127,7 @@ function FarUxSortKey(var Event: TEvent): Boolean;
     Exit;
   { The command line may have focus while the desktop still owns the file-manager window. }
   if (Pointer(MyApplication.Current) <> Pointer(MainApp.Desktop)) and
-     not (((Event.KeyDown.ControlKeyState and $14) = $14) and
-       ((Event.KeyDown.ControlKeyState and 2) = 0) and
+     not (HasCtrlShiftNoAlt(Event) and
        ((Event.KeyDown.VirtualKey = $DB) or (Event.KeyDown.VirtualKey = $DD) or
         (Event.KeyDown.CharScan.ScanCode = $1A) or (Event.KeyDown.CharScan.ScanCode = $1B) or
         (Event.KeyDown.CharScan.CharCode = Ord('{')) or (Event.KeyDown.CharScan.CharCode = Ord('}')))) then
@@ -128,8 +135,7 @@ function FarUxSortKey(var Event: TEvent): Boolean;
   { The Win32 input protocol reports the shifted bracket VKs separately from
     their character codes. Route them before the status line, which owns Ctrl+[. }
   if FarUxEnabled and
-     ((Event.KeyDown.ControlKeyState and $14) = $14) and
-     ((Event.KeyDown.ControlKeyState and 2) = 0) and
+     HasCtrlShiftNoAlt(Event) and
      ((Event.KeyDown.VirtualKey = $DB) or
       (Event.KeyDown.CharScan.ScanCode = $1A) or
       (Event.KeyDown.CharScan.CharCode = Ord('{')) or
