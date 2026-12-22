@@ -245,11 +245,11 @@ try:
     t.send(w32(0x1B), 0.5)                       # close fast find
     t.send(w32(0x22, 0, 8), 0.8)                 # Ctrl+PgDn enters zzpassive
     t.send(w32(0x09, 9), 0.5)                    # return to active panel
-    t.send(w32(0xDB, ord('{'), 20, 0x1A), 0.8)   # Ctrl+Shift+[
+    t.send(w32(0xDB, sc=0x1A, uc=ord('{'), cs=20), 0.8)  # Ctrl+Shift+[
     check(cmdline_row(t).rstrip().endswith('/work/'),
           'FarUx on: Ctrl+Shift+[ inserts the active-panel path', t)
     t.send(w32(0x1B), 0.5)                       # clear the command line
-    t.send(w32(0xDD, ord('}'), 20, 0x1B), 0.8)   # Ctrl+Shift+]
+    t.send(w32(0xDD, sc=0x1B, uc=ord('}'), cs=20), 0.8)  # Ctrl+Shift+]
     check(cmdline_row(t).rstrip().endswith('/zzpassive/'),
           'FarUx on: Ctrl+Shift+] inserts the passive-panel path', t)
     check(quit_dn(t) == 0, 'FarUx K-78: DN ends with 0')
