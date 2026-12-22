@@ -71,7 +71,7 @@ implementation
 
 uses
   
-  osdep, dirwatch, fileutil, mainapp, CmdLine, gadgets,
+  osdep, dirwatch, fileutil, mainapp, CmdLine, gadgets, TvEvents,
   Drives, basics, envutil, Commands,
   boot, UserMenu, Messages, Startup,
   panelroot, Macro, farux, panelwinx, CopyJobs
@@ -111,13 +111,49 @@ function FarUxSortKey(var Event: TEvent): Boolean;
     W: Word;
     K: LongInt;
     Reverses: Boolean;
+  function HasCtrlShiftNoAlt(const E: TEvent): Boolean;
+    var
+      State: Word;
+    begin
+    State := EventWin32State(E);
+    HasCtrlShiftNoAlt := ((State and $10) <> 0) and ((State and $0C) <> 0) and
+      ((State and $03) = 0);
+    end;
   begin
   FarUxSortKey := False;
-  if  not (FarUxEnabled and (MyApplication <> nil)
-      and (Pointer(MyApplication.Current) = Pointer(MainApp.Desktop))
-      and (MainApp.Desktop.Current is TXDoubleWindow)
-      and (ActivePanel <> nil) and ActivePanel.GetState(sfFocused))
+  if not (FarUxEnabled and (MyApplication <> nil)
+      and (MainApp.Desktop.Current is TXDoubleWindow))
   then
+    Exit;
+  { The command line may have focus while the desktop still owns the file-manager window. }
+  if (Pointer(MyApplication.Current) <> Pointer(MainApp.Desktop)) and
+     not (HasCtrlShiftNoAlt(Event) and
+       ((Event.KeyDown.VirtualKey = $DB) or (Event.KeyDown.VirtualKey = $DD) or
+        (Event.KeyDown.CharScan.ScanCode = $1A) or (Event.KeyDown.CharScan.ScanCode = $1B) or
+        (Event.KeyDown.CharScan.CharCode = Ord('{')) or (Event.KeyDown.CharScan.CharCode = Ord('}')))) then
+    Exit;
+  { The Win32 input protocol reports the shifted bracket VKs separately from
+    their character codes. Route them before the status line, which owns Ctrl+[. }
+  if FarUxEnabled and
+     HasCtrlShiftNoAlt(Event) and
+     ((Event.KeyDown.VirtualKey = $DB) or
+      (Event.KeyDown.CharScan.ScanCode = $1A) or
+      (Event.KeyDown.CharScan.CharCode = Ord('{')) or
+      (Event.KeyDown.VirtualKey = $DD) or
+      (Event.KeyDown.CharScan.ScanCode = $1B) or
+      (Event.KeyDown.CharScan.CharCode = Ord('}'))) then
+    begin
+    if (Event.KeyDown.VirtualKey = $DB) or
+       (Event.KeyDown.CharScan.ScanCode = $1A) or
+       (Event.KeyDown.CharScan.CharCode = Ord('{')) then
+      SetDNKeyCode(Event, kbCtrlShiftSqBracketL)
+    else
+      SetDNKeyCode(Event, kbCtrlShiftSqBracketR);
+    MainApp.Desktop.Current.HandleEvent(Event);
+    FarUxSortKey := Event.What = evNothing;
+    Exit;
+    end;
+  if ActivePanel = nil then
     Exit;
   if (CommandLine <> nil) and (CmdLine.Str <> '') and
      (((Event.KeyDown.ControlKeyState and 4) <> 0) and

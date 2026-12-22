@@ -144,7 +144,8 @@ procedure TXDoubleWindow.HandleEvent(var Event: TEvent);
         kbAltShiftLeft, kbAltShiftRight,
         kbCtrlAltZ, {Knave 11.09.99} {DataCompBoy}
         kbAltCtrlSqBracketL, kbAltCtrlSqBracketR,
-        kbCtrlSqBracketL, kbCtrlSqBracketR:
+        kbCtrlSqBracketL, kbCtrlSqBracketR,
+        kbCtrlShiftSqBracketL, kbCtrlShiftSqBracketR:
           begin
           HandleCommand(Event);
           CE := False;
