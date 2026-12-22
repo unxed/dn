@@ -239,7 +239,7 @@ finally:
 # the K-75 scenario or the panel contents used by the later key checks.
 d, t = start(out, True)
 try:
-    os.makedirs(os.path.join(d, 'work', 'zzpassive'))
+    os.makedirs(os.path.join(d, 'zzpassive'))
     t.send(w32(0x09, 9), 0.5)                    # focus passive panel
     t.send(w32(0x5A, ord('z'), 2), 0.5)           # Alt+Z selects zzpassive
     t.send(w32(0x1B), 0.5)                       # close fast find
@@ -250,7 +250,7 @@ try:
           'FarUx on: Ctrl+Shift+[ inserts the active-panel path', t)
     t.send(w32(0x1B), 0.5)                       # clear the command line
     t.send(w32(0xDD, ord('}'), 20, 0x1B), 0.8)   # Ctrl+Shift+]
-    check(cmdline_row(t).rstrip().endswith('/work/zzpassive/'),
+    check(cmdline_row(t).rstrip().endswith('/zzpassive/'),
           'FarUx on: Ctrl+Shift+] inserts the passive-panel path', t)
     check(quit_dn(t) == 0, 'FarUx K-78: DN ends with 0')
 finally:
